@@ -1,0 +1,34 @@
+name: Build Wrist Arcade
+on:
+  push:
+    branches: [mb10p-wrist-arcade]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi binutils-arm-none-eabi python3-pil fonts-dejavu-core lua5.4
+      - name: Check game rules
+        run: |
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all \
+            mb10pro/arcade/{test_games,chess,games}.c -o /tmp/wrist-arcade-test
+          /tmp/wrist-arcade-test
+      - name: Build and compare packages
+        run: |
+          sh mb10pro/arcade/build.sh build/arcade
+          sh mb10pro/arcade/build.sh build/arcade-repeat
+          diff -qr build/arcade build/arcade-repeat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wrist-arcade-mb10p-global-3.201.026
+          path: build/arcade/
+          if-no-files-found: error
