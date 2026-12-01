@@ -22,6 +22,9 @@ jobs:
           gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all \
             mb10pro/arcade/{test_games,chess,games}.c -o /tmp/wrist-arcade-test
           /tmp/wrist-arcade-test
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all \
+            mb10pro/arcade/{test_mosaic_touch,games}.c -o /tmp/wrist-arcade-touch-test
+          /tmp/wrist-arcade-touch-test
       - name: Build and compare packages
         run: |
           sh mb10pro/arcade/build.sh build/arcade

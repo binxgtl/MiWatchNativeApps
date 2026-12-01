@@ -1,7 +1,8 @@
 local lvgl = require("lvgl")
 local module = "mb10p_arcade"
 local assets = {
-    "arc_chess.png", "arc_blocks.png", "arc_runner.png", "arc_dino.png",
+    "arc_chess.png", "arc_blocks.png", "arc_runner.png", "arc_saltflat.png",
+    "arc_stride0.png", "arc_stride1.png", "arc_takeoff.png", "arc_rock0.png", "arc_rock1.png",
     "arc_bk.png", "arc_bq.png", "arc_br.png", "arc_bb.png", "arc_bn.png", "arc_bp.png",
     "arc_wk.png", "arc_wq.png", "arc_wr.png", "arc_wb.png", "arc_wn.png", "arc_wp.png",
     module .. ".elf",
@@ -33,7 +34,7 @@ lvgl.Label(button, {
     text = "INSTALL ALL 3", text_color = 0xFFFFFF, align = lvgl.ALIGN.CENTER,
     text_font = lvgl.Font("MiSans-Demibold", 25, "normal"),
 })
-local status = label(root, "Global firmware 3.201.026", 21, 0xBFD9FF,
+local status = label(root, "Revision 2  /  3.201.026", 21, 0xBFD9FF,
                      {type = lvgl.ALIGN.TOP_MID, x_ofs = 0, y_ofs = 304})
 
 local function run(cmd)

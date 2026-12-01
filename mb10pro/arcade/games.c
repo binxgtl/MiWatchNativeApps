@@ -20,7 +20,8 @@ static void deal(BlockGame *g)
 
 uint16_t blocks_shape(int index)
 {
-    return index ? shapes[index - 1] : 0;
+    return index > 0 && (unsigned)index <= sizeof(shapes) / sizeof(shapes[0])
+        ? shapes[index - 1] : 0;
 }
 
 void blocks_reset(BlockGame *g, uint32_t seed)
@@ -42,11 +43,15 @@ static bool fits(const BlockGame *g, uint16_t shape, int x, int y)
     return true;
 }
 
+bool blocks_can_place(const BlockGame *g, int slot, int x, int y)
+{
+    return (unsigned)slot < 3 && fits(g, blocks_shape(g->pieces[slot]), x, y);
+}
+
 bool blocks_play(BlockGame *g, int slot, int x, int y)
 {
-    if ((unsigned)slot >= 3) return false;
+    if (!blocks_can_place(g, slot, x, y)) return false;
     uint16_t shape = blocks_shape(g->pieces[slot]);
-    if (!fits(g, shape, x, y)) return false;
     for (int dy = 0; shape; ++dy, shape >>= 4) {
         unsigned bits = shape & 15u;
         g->row[y + dy] |= bits << x;
@@ -88,9 +93,10 @@ bool blocks_has_move(const BlockGame *g)
 void dino_reset(DinoGame *g, uint32_t seed)
 {
     g->x = 300;
-    g->height = 28;
+    g->height = 30;
     g->lift = 0;
     g->speed_y = 0;
+    g->jump_buffer = 0;
     g->ticks = 0;
     g->score = 0;
     g->seed = seed;
@@ -98,27 +104,35 @@ void dino_reset(DinoGame *g, uint32_t seed)
 
 void dino_jump(DinoGame *g)
 {
-    if (!g->lift && !g->speed_y) g->speed_y = 17;
+    if (!g->lift && !g->speed_y) {
+        g->speed_y = 14;
+        g->jump_buffer = 0;
+    } else if (g->lift && g->speed_y < 0) {
+        g->jump_buffer = 4;
+    }
 }
 
 bool dino_tick(DinoGame *g)
 {
     if (g->lift || g->speed_y) {
         g->lift += g->speed_y;
-        g->speed_y -= 2;
+        g->speed_y -= 1 + (g->ticks & 1u);
         if (g->lift <= 0) {
             g->lift = 0;
             g->speed_y = 0;
+            if (g->jump_buffer) dino_jump(g);
         }
     }
+    if (g->jump_buffer) --g->jump_buffer;
     ++g->ticks;
-    g->x -= 5 + (g->score < 6 ? g->score : 6);
-    if (g->x < 42 && g->x + 16 > 18 && g->lift < g->height)
+    g->x -= 4 + (g->score < 10 ? g->score / 2 : 5);
+    if (g->x + 2 < DINO_X + DINO_WIDTH - 2 &&
+        g->x + 14 > DINO_X + 3 && g->lift + 3 < g->height)
         return false;
     if (g->x + 16 < 0) {
         ++g->score;
-        g->x = 300 + (int)(arcade_random(&g->seed) % 34);
-        g->height = 20 + (int)(arcade_random(&g->seed) % 17);
+        g->x = 320 + (int)(arcade_random(&g->seed) % 46);
+        g->height = (arcade_random(&g->seed) & 1u) ? 30 : 22;
     }
     return true;
 }

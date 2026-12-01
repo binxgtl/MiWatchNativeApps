@@ -91,6 +91,10 @@ static void arcade_tests(void)
     blocks.pieces[1] = 2;
     for (int y = 0; y < 7; ++y) blocks.row[y] = 128;
     blocks.row[7] = 127;
+    assert(!blocks_can_place(&blocks, 0, 0, 7));
+    assert(!blocks_can_place(&blocks, 0, -1, 7));
+    assert(blocks_can_place(&blocks, 0, 7, 7));
+    assert(blocks.row[7] == 127 && blocks.points == 0);
     assert(!blocks_play(&blocks, 1, 7, 7));
     assert(blocks_play(&blocks, 0, 7, 7));
     assert(blocks.points == 25);
@@ -101,7 +105,7 @@ static void arcade_tests(void)
 
     DinoGame dino;
     dino_reset(&dino, 9);
-    dino.x = 60;
+    dino.x = 79;
     assert(dino_tick(&dino));
     dino_jump(&dino);
     while (!dino.score) assert(dino_tick(&dino));
@@ -109,6 +113,13 @@ static void arcade_tests(void)
     while (dino.lift) assert(dino_tick(&dino));
     dino.x = 43;
     assert(!dino_tick(&dino));
+    dino_reset(&dino, 9);
+    dino_jump(&dino);
+    while (dino.speed_y >= 0 || dino.lift + dino.speed_y > 0) assert(dino_tick(&dino));
+    dino_jump(&dino);
+    unsigned attempts = 0;
+    while (dino.speed_y < 0 && attempts++ < 4) assert(dino_tick(&dino));
+    assert(dino.speed_y > 0);
     puts("Mosaic: simultaneous row/column clear and game over. Dino: jump, score, collision.");
 }
 
